@@ -51,10 +51,51 @@ npm run db:migrate        # kreira bazu i tabele
 npm run dev               # API na http://localhost:3001
 ```
 
-Provera: `http://localhost:3001/api/health` vraća `{"api":"ok","db":"ok"}`.
+Provera: `http://localhost:3001/api/health` vraća `{"api":"ok","db":"ok","search":"ok"}`.
+
+### 4. Uvoz podataka i indeksiranje
+
+```bash
+npm run import                 # uvozi ~1200 knjiga iz Open Library u MySQL (traje par minuta)
+npm run import -- --limit=3000 # više knjiga
+npm run index                  # šalje sve knjige iz MySQL-a u Meilisearch
+npm run index -- --fresh       # briše indeks i pravi ga ispočetka
+```
+
+Uvoz je idempotentan – ponovno pokretanje ažurira postojeće knjige, ne pravi duplikate.
+
+## API
+
+| Metoda | Ruta | Opis |
+|---|---|---|
+| GET | `/api/health` | Status API-ja, baze i Meilisearch-a |
+| GET | `/api/search` | Instant pretraga sa filterima (facets) |
+| GET | `/api/books/:id` | Detalji knjige |
+
+**Parametri za `/api/search`:**
+
+| Parametar | Primer | Opis |
+|---|---|---|
+| `q` | `hary poter` | Tekst pretrage, otporan na greške u kucanju |
+| `author` | `author=J. K. Rowling&author=Agatha Christie` | Filter po autoru (više vrednosti = ILI) |
+| `year` | `year=1997` | Tačna godina izdanja (više vrednosti = ILI) |
+| `yearFrom`, `yearTo` | `yearFrom=1900&yearTo=1950` | Opseg godina izdanja |
+| `sort` | `year_desc` | `relevance` (podrazumevano), `year_desc`, `year_asc`, `title_asc` |
+| `page`, `limit` | `page=2&limit=20` | Paginacija (limit max 100) |
+
+Odgovor sadrži `hits`, `totalHits`, `totalPages`, `processingTimeMs`, `facets.authors` i
+`facets.years` (broj rezultata po vrednosti filtera) i `yearRange` (min/max godina).
 
 ## Tok rada
 
 Ne push-uje se direktno na `main`. Svaka celina se radi na posebnom branch-u
 (`feature/...`, `fix/...`, `chore/...`, `docs/...`) i ulazi u `main` preko pull request-a
 nakon što ga drugi član tima pregleda.
+
+## Podela posla
+
+| Deo | Ko | Šta sadrži | Status |
+|---|---|---|---|
+| 1 – Backend | Mr-igi | Postavka projekta, MySQL šema, uvoz iz Open Library, Meilisearch indeks, API za pretragu i detalje | ✅ |
+| 2 – Frontend | kolega | React aplikacija: instant pretraga dok se kuca, filteri po autoru i godini (sa brojem rezultata), stranica sa detaljima knjige | ⏳ |
+| Bonus | oba | Sinonimi i stop words za srpski, poređenje LIKE vs. Meilisearch, liste "Pročitano / Želim da pročitam", automatska sinhronizacija indeksa, filter po jeziku | ⏳ |
