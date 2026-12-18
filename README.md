@@ -5,7 +5,53 @@ filtrira po više kriterijuma i vraća rezultate dok kucate.
 
 **Stack:** Node.js (Express) + MySQL + React · **Pretraga:** Meilisearch (self-hosted) · **Podaci:** Open Library API
 
-> Detaljno uputstvo za pokretanje biće dopunjeno kroz pull request-ove.
+## Struktura projekta
+
+```
+backend/    Express API, skripte za migraciju, uvoz i indeksiranje
+frontend/   React aplikacija (instant pretraga, filteri, detalji knjige)
+```
+
+## Pokretanje (bez Docker-a)
+
+### 1. Potrebni programi
+
+| Program | Verzija | Preuzimanje |
+|---|---|---|
+| Node.js | 18+ (preporuka 20 LTS) | https://nodejs.org |
+| MySQL | 8.x (ili MariaDB 10.6+) | https://dev.mysql.com/downloads/installer/ |
+| Meilisearch | 1.x | https://github.com/meilisearch/meilisearch/releases |
+
+**Meilisearch** je jedan izvršni fajl. Preuzmite verziju za svoj OS sa GitHub releases
+(npr. `meilisearch-windows-amd64.exe`, `meilisearch-macos-apple-silicon`, `meilisearch-linux-amd64`)
+i pokrenite ga sa ključem:
+
+```bash
+./meilisearch --master-key=devMasterKey123456
+```
+
+Meilisearch tada radi na `http://127.0.0.1:7700`. (Na macOS-u može i `brew install meilisearch`.)
+
+### 2. Baza
+
+Napravite MySQL korisnika (ili koristite `root`):
+
+```sql
+CREATE USER 'catalog'@'localhost' IDENTIFIED BY 'catalog';
+GRANT ALL ON smart_catalog.* TO 'catalog'@'localhost';
+```
+
+### 3. Backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env      # po potrebi izmenite podatke za bazu i Meilisearch
+npm run db:migrate        # kreira bazu i tabele
+npm run dev               # API na http://localhost:3001
+```
+
+Provera: `http://localhost:3001/api/health` vraća `{"api":"ok","db":"ok"}`.
 
 ## Tok rada
 
