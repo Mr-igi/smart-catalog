@@ -91,3 +91,11 @@ Odgovor sadrži `hits`, `totalHits`, `totalPages`, `processingTimeMs`, `facets.a
 Ne push-uje se direktno na `main`. Svaka celina se radi na posebnom branch-u
 (`feature/...`, `fix/...`, `chore/...`, `docs/...`) i ulazi u `main` preko pull request-a
 nakon što ga drugi član tima pregleda.
+
+## Podela posla
+
+| Deo | Ko | Šta sadrži | Status |
+|---|---|---|---|
+| 1 – Backend | Mr-igi | Postavka projekta, MySQL šema, uvoz iz Open Library, Meilisearch indeks, API za pretragu i detalje | ✅ |
+| 2 – Frontend | kolega | React aplikacija: instant pretraga dok se kuca, filteri po autoru i godini (sa brojem rezultata), stranica sa detaljima knjige | ⏳ |
+| Bonus | oba | Sinonimi i stop words za srpski, poređenje LIKE vs. Meilisearch, liste "Pročitano / Želim da pročitam", automatska sinhronizacija indeksa, filter po jeziku | ⏳ |
